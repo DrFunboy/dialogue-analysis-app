@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dialogues}
+      POSTGRES_USER: ${POSTGRES_USER:-dialogues}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dialogues-local}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8094}:80"
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL:-http://localhost:8094}
+      APP_KEY: ${APP_KEY:-}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-dialogues}
+      DB_USERNAME: ${POSTGRES_USER:-dialogues}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-dialogues-local}
+      SESSION_DRIVER: database
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+      CACHE_STORE: file
+      LOG_CHANNEL: stderr
+      DEMO_SEED: ${DEMO_SEED:-1}
+      DEMO_EMAIL: ${DEMO_EMAIL:-reviewer@example.test}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-DialogueDemo2026}
+    volumes:
+      - app_key:/var/www/html/storage/app
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:
+  app_key:

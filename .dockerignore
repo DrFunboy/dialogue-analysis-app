@@ -1,0 +1,12 @@
+.git
+.idea
+.env
+.env.*
+vendor
+node_modules
+public/build
+public/hot
+storage/app/.app-key
+storage/logs
+bootstrap/cache/*.php
+.phpunit.cache

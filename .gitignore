@@ -1,2 +1,11 @@
 .idea
 .env
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/storage/app/.app-key
+/storage/logs/*.log
+/bootstrap/cache/*.php
+/.phpunit.cache/
+.phpunit.result.cache
